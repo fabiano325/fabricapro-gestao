@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FábricaPro | Gestão de Pedidos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#2563EB" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "sans-serif"] },
+            colors: {
+              brand: {
+                primary: "#2563EB",
+                hover: "#1D4ED8",
+                light: "#EFF6FF",
+              },
+              surface: "#F8FAFC",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc;
+      }
+      .custom-scroll::-webkit-scrollbar {
+        height: 6px;
+        width: 6px;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body class="text-slate-900 antialiased">
+    <div class="flex min-h-screen">
+      <!-- Barra Lateral -->
+      <aside
+        class="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0"
+      >
+        <div
+          class="h-16 px-5 flex items-center gap-2.5 border-b border-slate-100"
+        >
+          <div
+            class="w-8 h-8 rounded-lg bg-brand-primary text-white flex items-center justify-center font-bold text-sm"
+          >
+            FP
+          </div>
+          <div class="leading-tight">
+            <p id="brandNameLabel" class="font-semibold text-sm text-slate-900">
+              FábricaPro
+            </p>
+            <p class="text-[11px] text-slate-500">Gestão de Pedidos</p>
+          </div>
+        </div>
+
+        <nav class="p-3 space-y-1 flex-1 text-sm font-medium">
+          <button
+            type="button"
+            data-page="painel"
+            class="nav-link w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 text-left cursor-pointer"
+          >
+            <span>⊞</span> Painel Geral
+          </button>
+          <button
+            type="button"
+            data-page="pedidos"
+            class="nav-link w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-brand-light text-brand-primary font-semibold text-left cursor-pointer"
+          >
+            <span>📄</span> Pedidos
+          </button>
+          <button
+            type="button"
+            data-page="contratos"
+            class="nav-link w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 text-left cursor-pointer"
+          >
+            <span>📑</span> Contratos
+          </button>
+          <button
+            type="button"
+            data-page="produtos"
+            class="nav-link w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 text-left cursor-pointer"
+          >
+            <span>📦</span> Produtos
+          </button>
+          <button
+            type="button"
+            data-page="areas"
+            class="nav-link w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 text-left cursor-pointer"
+          >
+            <span>🏭</span> Áreas &amp; Usinagem
+          </button>
+          <button
+            type="button"
+            data-page="relatorios"
+            class="nav-link w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 text-left cursor-pointer"
+          >
+            <span>📊</span> Relatórios
+          </button>
+          <button
+            type="button"
+            data-page="configuracoes"
+            class="nav-link w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 text-left cursor-pointer"
+          >
+            <span>⚙️</span> Configurações
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Conteúdo Principal -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <!-- Cabeçalho Superior -->
+        <header
+          class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between gap-4"
+        >
+          <div class="relative w-full max-w-md">
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Buscar por pedido, produto, contrato ou responsável..."
+              class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/30 focus:border-brand-primary"
+            />
+            <span class="absolute left-3 top-2.5 text-slate-400 text-sm"
+              >🔍</span
+            >
+          </div>
+
+          <div class="flex items-center gap-4 shrink-0">
+            <button
+              onclick="resetData()"
+              title="Restaurar dados iniciais"
+              class="text-xs text-slate-500 hover:text-slate-800 border border-slate-200 px-2.5 py-1.5 rounded-lg cursor-pointer"
+            >
+              Restaurar Padrão
+            </button>
+            <div
+              class="flex items-center gap-2.5 pl-4 border-l border-slate-200"
+            >
+              <div
+                id="userAvatar"
+                class="w-8 h-8 rounded-full bg-slate-800 text-white text-xs font-semibold flex items-center justify-center"
+              >
+                LV
+              </div>
+              <div class="leading-tight hidden sm:block">
+                <p
+                  id="userNameLabel"
+                  class="text-xs font-semibold text-slate-800"
+                >
+                  Lucas V.
+                </p>
+                <p id="userRoleLabel" class="text-[11px] text-slate-500">
+                  Administrador
+                </p>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Corpo da Página -->
+        <main class="p-6 space-y-6 flex-1">
+          <!-- Cartões de KPI (compartilhados) -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div
+              class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"
+            >
+              <p class="text-xs font-medium text-slate-500">Total de Pedidos</p>
+              <p
+                id="kpiTotalPedidos"
+                class="text-2xl font-semibold text-slate-900 mt-1"
+              >
+                0
+              </p>
+              <p id="kpiResumoStatus" class="text-xs text-slate-500 mt-1">
+                0 em orçamento · 0 fabricação
+              </p>
+            </div>
+            <div
+              class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm ring-1 ring-green-100"
+            >
+              <p class="text-xs font-medium text-slate-500">
+                Valor Total (Somente Entregues)
+              </p>
+              <p
+                id="kpiValorTotal"
+                class="text-2xl font-semibold text-green-700 mt-1"
+              >
+                R$ 0,00
+              </p>
+              <p
+                id="kpiQtdEntregues"
+                class="text-xs text-green-600 font-medium mt-1"
+              >
+                0 pedidos entregues
+              </p>
+            </div>
+            <div
+              class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"
+            >
+              <p class="text-xs font-medium text-slate-500">
+                Faturados / Em Aberto
+              </p>
+              <p
+                id="kpiFaturados"
+                class="text-2xl font-semibold text-slate-900 mt-1"
+              >
+                0 Faturados
+              </p>
+              <p id="kpiAguardando" class="text-xs text-slate-500 mt-1">
+                0 em orçamento / fabricação
+              </p>
+            </div>
+            <div
+              class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"
+            >
+              <p class="text-xs font-medium text-slate-500">Áreas Ativas</p>
+              <p
+                id="kpiAreas"
+                class="text-2xl font-semibold text-slate-900 mt-1"
+              >
+                2 Áreas
+              </p>
+              <p id="kpiAreasSub" class="text-xs text-slate-500 mt-1">
+                Linha de Montagem, Usinagem de Bloco
+              </p>
+            </div>
+          </section>
+
+          <!-- PÁGINA: PAINEL GERAL -->
+          <section id="page-painel" class="page-view hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-semibold text-slate-900">
+                  Painel Geral
+                </h1>
+                <p class="text-sm text-slate-500">
+                  Resumo operacional e financeiro (valores somados apenas para
+                  pedidos <strong>Entregue</strong>).
+                </p>
+              </div>
+              <button
+                onclick="switchPage('pedidos')"
+                class="px-4 py-2 text-sm font-medium text-white bg-brand-primary hover:bg-brand-hover rounded-lg cursor-pointer"
+              >
+                Ir para Pedidos →
+              </button>
+            </div>
+            <div
+              id="painelCards"
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
+            ></div>
+            <div
+              class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm"
+            >
+              <h2 class="text-sm font-semibold text-slate-900 mb-3">
+                Totais Entregues por Área
+              </h2>
+              <div id="painelAreas" class="space-y-3 text-sm"></div>
+            </div>
+          </section>
+
+          <!-- PÁGINA: PEDIDOS -->
+          <section id="page-pedidos" class="page-view space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-semibold text-slate-900">
+                  Controle de Pedidos e Entregas
+                </h1>
+                <p class="text-sm text-slate-500">
+                  O valor total acumulado soma apenas pedidos com status
+                  <strong>Entregue</strong>.
+                </p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button
+                  onclick="openModal()"
+                  class="px-4 py-2 text-sm font-medium text-white bg-brand-primary hover:bg-brand-hover rounded-lg shadow-sm transition cursor-pointer"
+                >
+                  + Novo Pedido
+                </button>
+                <button
+                  onclick="exportCSV()"
+                  class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition cursor-pointer"
+                >
+                  ↓ Exportar (.csv)
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"
+            >
+              <div
+                class="px-5 pt-4 pb-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4"
+              >
+                <div
+                  class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium"
+                >
+                  <button
+                    data-tab="ALL"
+                    class="tab-btn pb-2 border-b-2 border-brand-primary text-brand-primary cursor-pointer"
+                  >
+                    Todos (<span id="countAll">0</span>)
+                  </button>
+                  <button
+                    data-tab="Em Orçamento"
+                    class="tab-btn pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer"
+                  >
+                    Em Orçamento (<span id="countOrc">0</span>)
+                  </button>
+                  <button
+                    data-tab="Fabricação"
+                    class="tab-btn pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer"
+                  >
+                    Fabricação (<span id="countFab">0</span>)
+                  </button>
+                  <button
+                    data-tab="Entregue"
+                    class="tab-btn pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer"
+                  >
+                    Entregue (<span id="countEnt">0</span>)
+                  </button>
+                  <button
+                    data-tab="Faturado"
+                    class="tab-btn pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer"
+                  >
+                    Faturado (<span id="countFat">0</span>)
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <select
+                    id="filterArea"
+                    class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none"
+                  >
+                    <option value="">Área: Todas</option>
+                    <option value="LINHA DE MONTAGEM">Linha de Montagem</option>
+                    <option value="USINAGEM DE BLOCO">Usinagem de Bloco</option>
+                  </select>
+                  <select
+                    id="filterResp"
+                    class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none"
+                  >
+                    <option value="">Responsável: Todos</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto custom-scroll">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr
+                      class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200"
+                    >
+                      <th class="px-4 py-3">Nº Pedido</th>
+                      <th class="px-4 py-3">Nº Contrato</th>
+                      <th class="px-4 py-3">Data Pedido</th>
+                      <th class="px-4 py-3">Área</th>
+                      <th class="px-4 py-3">Produto</th>
+                      <th class="px-4 py-3 text-center">Qtd.</th>
+                      <th class="px-4 py-3">Status (Editável)</th>
+                      <th class="px-4 py-3 text-right">Valor Unit.</th>
+                      <th class="px-4 py-3 text-right">Valor Total</th>
+                      <th class="px-4 py-3">Data Envio</th>
+                      <th class="px-4 py-3">Responsável</th>
+                      <th class="px-4 py-3">Observações</th>
+                      <th class="px-4 py-3 text-center">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    id="ordersBody"
+                    class="divide-y divide-slate-100 text-slate-700"
+                  ></tbody>
+                </table>
+              </div>
+
+              <div
+                class="px-5 py-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 bg-slate-50/50"
+              >
+                <span id="tableFooterInfo">Mostrando 0 pedidos</span>
+                <span>Dados salvos automaticamente no navegador</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- PÁGINA: CONTRATOS -->
+          <section id="page-contratos" class="page-view hidden space-y-4">
+            <h1 class="text-2xl font-semibold text-slate-900">Contratos</h1>
+            <div
+              class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"
+            >
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr
+                    class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200"
+                  >
+                    <th class="px-4 py-3">Nº Contrato</th>
+                    <th class="px-4 py-3 text-center">Pedidos</th>
+                    <th class="px-4 py-3 text-right">Valor Entregue</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="contratosBody"
+                  class="divide-y divide-slate-100"
+                ></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- PÁGINA: PRODUTOS -->
+          <section id="page-produtos" class="page-view hidden space-y-4">
+            <h1 class="text-2xl font-semibold text-slate-900">Produtos</h1>
+            <div
+              class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"
+            >
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr
+                    class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200"
+                  >
+                    <th class="px-4 py-3">Produto</th>
+                    <th class="px-4 py-3 text-center">Qtd. Total</th>
+                    <th class="px-4 py-3 text-right">Valor Unit. Médio</th>
+                    <th class="px-4 py-3 text-right">Valor Entregue</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="produtosBody"
+                  class="divide-y divide-slate-100"
+                ></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- PÁGINA: ÁREAS & USINAGEM -->
+          <section id="page-areas" class="page-view hidden space-y-4">
+            <h1 class="text-2xl font-semibold text-slate-900">
+              Áreas &amp; Usinagem
+            </h1>
+            <div
+              id="areasGrid"
+              class="grid grid-cols-1 md:grid-cols-2 gap-4"
+            ></div>
+          </section>
+
+          <!-- PÁGINA: RELATÓRIOS -->
+          <section id="page-relatorios" class="page-view hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-semibold text-slate-900">
+                  Relatórios
+                </h1>
+                <p class="text-sm text-slate-500">
+                  Consolidado por status e exportação rápida.
+                </p>
+              </div>
+              <button
+                onclick="exportCSV()"
+                class="px-4 py-2 text-sm font-medium text-white bg-brand-primary hover:bg-brand-hover rounded-lg cursor-pointer"
+              >
+                ↓ Baixar Relatório (.csv)
+              </button>
+            </div>
+            <div
+              class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"
+            >
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr
+                    class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200"
+                  >
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-center">Quantidade de Pedidos</th>
+                    <th class="px-4 py-3 text-right">Valor Bruto</th>
+                    <th class="px-4 py-3 text-right">Soma no Total Geral</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="relatoriosBody"
+                  class="divide-y divide-slate-100"
+                ></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- PÁGINA: CONFIGURAÇÕES -->
+          <section id="page-configuracoes" class="page-view hidden space-y-4">
+            <h1 class="text-2xl font-semibold text-slate-900">Configurações</h1>
+            <form
+              id="settingsForm"
+              class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm max-w-xl space-y-4 text-sm"
+            >
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1"
+                  >Nome da Empresa / Sistema</label
+                >
+                <input
+                  id="cfgBrand"
+                  type="text"
+                  class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1"
+                    >Usuário</label
+                  >
+                  <input
+                    id="cfgUser"
+                    type="text"
+                    class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1"
+                    >Cargo</label
+                  >
+                  <input
+                    id="cfgRole"
+                    type="text"
+                    class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                  />
+                </div>
+              </div>
+              <div class="flex items-center gap-3 pt-2">
+                <button
+                  type="submit"
+                  class="px-4 py-2 text-white bg-brand-primary hover:bg-brand-hover rounded-lg font-medium cursor-pointer"
+                >
+                  Salvar Configurações
+                </button>
+                <span id="cfgSavedMsg" class="text-xs text-green-600 hidden"
+                  >Salvo!</span
+                >
+              </div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Modal Novo / Editar Pedido -->
+    <div
+      id="orderModal"
+      class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center p-4 z-50"
+    >
+      <div
+        class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="modalTitle" class="text-lg font-semibold text-slate-900">
+            Novo Pedido
+          </h2>
+          <button
+            onclick="closeModal()"
+            class="text-slate-400 hover:text-slate-600 text-xl cursor-pointer"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="orderForm" class="space-y-3 text-sm">
+          <input type="hidden" id="editIndex" value="-1" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1"
+                >Nº Pedido</label
+              >
+              <input
+                required
+                id="fPedido"
+                type="text"
+                placeholder="Ex: 8910"
+                class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1"
+                >Nº Contrato</label
+              >
+              <input
+                id="fContrato"
+                type="text"
+                placeholder="Ex: 5000079503"
+                class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1"
+                >Data Pedido</label
+              >
+              <input
+                id="fData"
+                type="text"
+                placeholder="DD/MM/AAAA"
+                class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1"
+                >Área</label
+              >
+              <input
+                id="fArea"
+                list="areasList"
+                required
+                class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+              <datalist id="areasList">
+                <option value="LINHA DE MONTAGEM"></option>
+                <option value="USINAGEM DE BLOCO"></option>
+              </datalist>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1"
+                >Responsável</label
+              >
+              <input
+                required
+                id="fResp"
+                type="text"
+                placeholder="Ex: Lucas Veiga"
+                class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1"
+              >Produto</label
+            >
+            <input
+              required
+              id="fProduto"
+              type="text"
+              placeholder="Ex: Válvula VM130-1"
+              class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+            />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1"
+                >Qtd.</label
+              >
+              <input
+                required
+                id="fQtd"
+                type="number"
+                min="1"
+                value="1"
+                class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1"
+                >Valor Unit. (R$)</label
+              >
+              <input
+                required
+                id="fValor"
+                type="number"
+                step="0.01"
+                min="0"
+                value="0"
+                class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1"
+                >Data Envio</label
+              >
+              <input
+                id="fEnvio"
+                type="text"
+                placeholder="DD/MM/AAAA ou —"
+                class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1"
+                >Status</label
+              >
+              <select
+                id="fStatus"
+                class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              >
+                <option value="Em Orçamento">Em Orçamento</option>
+                <option value="Fabricação">Fabricação</option>
+                <option value="Entregue">Entregue (soma no valor total)</option>
+                <option value="Faturado">Faturado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1"
+                >Observações</label
+              >
+              <input
+                id="fObs"
+                type="text"
+                placeholder="Ex: FATURAMENTO, AGUARDANDO APROVAÇÃO..."
+                class="w-full px-3 py-2 border border-slate-200 rounded-lg"
+              />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onclick="closeModal()"
+              class="px-4 py-2 text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-white bg-brand-primary rounded-lg hover:bg-brand-hover font-medium cursor-pointer"
+            >
+              Salvar Pedido
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const STORAGE_KEY = "fabricapro_orders_v2";
+      const SETTINGS_KEY = "fabricapro_settings_v1";
+
+      const defaultOrders = [
+        {
+          pedido: "8902",
+          contrato: "5000079503",
+          data: "11/11/2026",
+          area: "LINHA DE MONTAGEM",
+          produto: "VALVULA VM130-1",
+          qtd: 1,
+          status: "Entregue",
+          valorUnit: 460.0,
+          envio: "11/11/2026",
+          resp: "LUCAS VEIGA",
+          obs: "FATURAMENTO",
+        },
+        {
+          pedido: "8854",
+          contrato: "5000079505",
+          data: "10/11/2026",
+          area: "USINAGEM DE BLOCO",
+          produto: "OP 158 MOD1 EDS",
+          qtd: 1,
+          status: "Faturado",
+          valorUnit: 1836.0,
+          envio: "—",
+          resp: "PETERSON VIEIRA",
+          obs: "FATURAMENTO",
+        },
+        {
+          pedido: "8230",
+          contrato: "5000079503",
+          data: "18/08/2026",
+          area: "LINHA DE MONTAGEM",
+          produto: "MAGAZINE",
+          qtd: 2,
+          status: "Entregue",
+          valorUnit: 14350.0,
+          envio: "04/11/2026",
+          resp: "LUCAS VEIGA",
+          obs: "FATURAMENTO",
+        },
+        {
+          pedido: "8821",
+          contrato: "5000079503",
+          data: "30/10/2026",
+          area: "LINHA DE MONTAGEM",
+          produto: "PARAFUSO CORPO RETIFICADO",
+          qtd: 30,
+          status: "Fabricação",
+          valorUnit: 72.67,
+          envio: "—",
+          resp: "LUCAS VEIGA",
+          obs: "EM PRODUÇÃO",
+        },
+        {
+          pedido: "8775",
+          contrato: "5000079505",
+          data: "05/11/2026",
+          area: "USINAGEM DE BLOCO",
+          produto: "PARAFUSO PARA FABRICAÇÃO",
+          qtd: 1,
+          status: "Entregue",
+          valorUnit: 719.5,
+          envio: "—",
+          resp: "Lucas Amaral",
+          obs: "FATURAMENTO",
+        },
+        {
+          pedido: "8492",
+          contrato: "5000079505",
+          data: "—",
+          area: "USINAGEM DE BLOCO",
+          produto: "DISPOSITIVO DE VEDAÇÃO",
+          qtd: 1,
+          status: "Em Orçamento",
+          valorUnit: 0,
+          envio: "—",
+          resp: "PETERSON VIEIRA",
+          obs: "AGUARDANDO APROVAÇÃO",
+        },
+        {
+          pedido: "8720",
+          contrato: "5000079505",
+          data: "29/09/2026",
+          area: "USINAGEM DE BLOCO",
+          produto: "CHAVETA",
+          qtd: 1,
+          status: "Entregue",
+          valorUnit: 417.5,
+          envio: "29/09/2026",
+          resp: "Lucas Amaral",
+          obs: "FATURAMENTO",
+        },
+      ];
+
+      const defaultSettings = {
+        brand: "FábricaPro",
+        user: "Lucas V.",
+        role: "Administrador",
+      };
+
+      let orders =
+        JSON.parse(localStorage.getItem(STORAGE_KEY)) ||
+        structuredClone(defaultOrders);
+      let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {
+        ...defaultSettings,
+      };
+      let activeTab = "ALL";
+      let currentPage = "pedidos";
+
+      const saveOrders = () =>
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      const saveSettings = () =>
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      const formatBRL = (val) =>
+        val > 0
+          ? val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+          : "—";
+
+      const STATUS_STYLES = {
+        "Em Orçamento": "bg-amber-100 text-amber-800 border-amber-200",
+        Fabricação: "bg-blue-100 text-blue-800 border-blue-200",
+        Entregue: "bg-green-100 text-green-800 border-green-200",
+        Faturado: "bg-purple-100 text-purple-800 border-purple-200",
+      };
+
+      function applySettingsUI() {
+        document.getElementById("brandNameLabel").textContent = settings.brand;
+        document.getElementById("userNameLabel").textContent = settings.user;
+        document.getElementById("userRoleLabel").textContent = settings.role;
+        const initials =
+          settings.user
+            .split(/\s+/)
+            .map((p) => p[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase() || "LV";
+        document.getElementById("userAvatar").textContent = initials;
+        document.getElementById("cfgBrand").value = settings.brand;
+        document.getElementById("cfgUser").value = settings.user;
+        document.getElementById("cfgRole").value = settings.role;
+      }
+
+      function switchPage(page) {
+        currentPage = page;
+        document
+          .querySelectorAll(".page-view")
+          .forEach((el) => el.classList.add("hidden"));
+        const target = document.getElementById(`page-${page}`);
+        if (target) target.classList.remove("hidden");
+
+        document.querySelectorAll(".nav-link").forEach((btn) => {
+          const active = btn.dataset.page === page;
+          btn.classList.toggle("bg-brand-light", active);
+          btn.classList.toggle("text-brand-primary", active);
+          btn.classList.toggle("font-semibold", active);
+          btn.classList.toggle("text-slate-600", !active);
+        });
+        renderSecondaryPages();
+      }
+
+      function updateRespFilter() {
+        const sel = document.getElementById("filterResp");
+        const current = sel.value;
+        const resps = [...new Set(orders.map((o) => o.resp).filter(Boolean))];
+        sel.innerHTML =
+          `<option value="">Responsável: Todos</option>` +
+          resps
+            .map(
+              (r) =>
+                `<option value="${r}" ${r === current ? "selected" : ""}>${r}</option>`,
+            )
+            .join("");
+      }
+
+      function changeStatus(index, newStatus) {
+        orders[index].status = newStatus;
+        saveOrders();
+        render();
+      }
+
+      function renderSecondaryPages() {
+        const entregues = orders.filter((o) => o.status === "Entregue");
+
+        // Painel Geral
+        const painelCards = document.getElementById("painelCards");
+        const statuses = ["Em Orçamento", "Fabricação", "Entregue", "Faturado"];
+        painelCards.innerHTML = statuses
+          .map((st) => {
+            const list = orders.filter((o) => o.status === st);
+            const sum = list.reduce((acc, o) => acc + o.qtd * o.valorUnit, 0);
+            return `
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">${st}</p>
+            <p class="text-xl font-semibold text-slate-900 mt-1">${list.length} pedido(s)</p>
+            <p class="text-xs text-slate-500 mt-1">${st === "Entregue" ? "Somado: " : "Não somado: "}${sum.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+          </div>
+        `;
+          })
+          .join("");
+
+        const areas = [...new Set(orders.map((o) => o.area).filter(Boolean))];
+        document.getElementById("painelAreas").innerHTML = areas
+          .map((area) => {
+            const val = entregues
+              .filter((o) => o.area === area)
+              .reduce((acc, o) => acc + o.qtd * o.valorUnit, 0);
+            return `<div class="flex items-center justify-between border-b border-slate-100 pb-2"><span class="font-medium">${area}</span><span class="font-semibold text-green-700">${val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span></div>`;
+          })
+          .join("");
+
+        // Contratos
+        const contratos = [...new Set(orders.map((o) => o.contrato || "—"))];
+        document.getElementById("contratosBody").innerHTML = contratos
+          .map((c) => {
+            const list = orders.filter((o) => (o.contrato || "—") === c);
+            const val = list
+              .filter((o) => o.status === "Entregue")
+              .reduce((acc, o) => acc + o.qtd * o.valorUnit, 0);
+            return `<tr><td class="px-4 py-3 font-semibold">${c}</td><td class="px-4 py-3 text-center">${list.length}</td><td class="px-4 py-3 text-right font-semibold text-green-700">${val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td></tr>`;
+          })
+          .join("");
+
+        // Produtos
+        const prods = [...new Set(orders.map((o) => o.produto))];
+        document.getElementById("produtosBody").innerHTML = prods
+          .map((p) => {
+            const list = orders.filter((o) => o.produto === p);
+            const qtd = list.reduce((acc, o) => acc + o.qtd, 0);
+            const avgUnit =
+              list.reduce((acc, o) => acc + o.valorUnit, 0) /
+              (list.length || 1);
+            const val = list
+              .filter((o) => o.status === "Entregue")
+              .reduce((acc, o) => acc + o.qtd * o.valorUnit, 0);
+            return `<tr><td class="px-4 py-3 font-medium">${p}</td><td class="px-4 py-3 text-center">${qtd}</td><td class="px-4 py-3 text-right">${formatBRL(avgUnit)}</td><td class="px-4 py-3 text-right font-semibold text-green-700">${val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td></tr>`;
+          })
+          .join("");
+
+        // Áreas
+        document.getElementById("areasGrid").innerHTML = areas
+          .map((area) => {
+            const list = orders.filter((o) => o.area === area);
+            const val = list
+              .filter((o) => o.status === "Entregue")
+              .reduce((acc, o) => acc + o.qtd * o.valorUnit, 0);
+            return `<div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm"><h3 class="font-semibold text-slate-900">${area}</h3><p class="text-xs text-slate-500 mt-1">${list.length} pedido(s) vinculados</p><p class="text-lg font-semibold text-green-700 mt-3">${val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} <span class="text-xs font-normal text-slate-500">entregues</span></p></div>`;
+          })
+          .join("");
+
+        // Relatórios
+        document.getElementById("relatoriosBody").innerHTML = statuses
+          .map((st) => {
+            const list = orders.filter((o) => o.status === st);
+            const bruto = list.reduce((acc, o) => acc + o.qtd * o.valorUnit, 0);
+            const soma = st === "Entregue" ? bruto : 0;
+            return `<tr><td class="px-4 py-3 font-medium">${st}</td><td class="px-4 py-3 text-center">${list.length}</td><td class="px-4 py-3 text-right">${bruto.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td><td class="px-4 py-3 text-right font-semibold ${soma > 0 ? "text-green-700" : "text-slate-400"}">${soma.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td></tr>`;
+          })
+          .join("");
+      }
+
+      function render() {
+        updateRespFilter();
+
+        const search = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const areaFilter = document.getElementById("filterArea").value;
+        const respFilter = document.getElementById("filterResp").value;
+
+        const filtered = orders
+          .map((o, idx) => ({ ...o, _idx: idx }))
+          .filter((o) => {
+            const matchTab = activeTab === "ALL" || o.status === activeTab;
+            const matchArea = !areaFilter || o.area === areaFilter;
+            const matchResp =
+              !respFilter || o.resp.toUpperCase() === respFilter.toUpperCase();
+            const matchSearch =
+              !search ||
+              `${o.pedido} ${o.contrato} ${o.produto} ${o.resp} ${o.obs} ${o.status}`
+                .toLowerCase()
+                .includes(search);
+            return matchTab && matchArea && matchResp && matchSearch;
+          });
+
+        const tbody = document.getElementById("ordersBody");
+        tbody.innerHTML = filtered
+          .map((o) => {
+            const total = o.qtd * o.valorUnit;
+            const badgeStyle =
+              STATUS_STYLES[o.status] ||
+              "bg-slate-100 text-slate-700 border-slate-200";
+            const isEntregue = o.status === "Entregue";
+
+            return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3 font-semibold text-slate-900">${o.pedido}</td>
+            <td class="px-4 py-3">${o.contrato || "—"}</td>
+            <td class="px-4 py-3">${o.data || "—"}</td>
+            <td class="px-4 py-3">
+              <span class="inline-block px-2 py-0.5 rounded-full bg-brand-light text-brand-primary font-medium text-[10px]">
+                ${o.area}
+              </span>
+            </td>
+            <td class="px-4 py-3 font-medium text-slate-800">${o.produto}</td>
+            <td class="px-4 py-3 text-center">${o.qtd}</td>
+            <td class="px-4 py-3">
+              <select
+                onchange="changeStatus(${o._idx}, this.value)"
+                class="px-2 py-1 rounded-full border font-medium text-[11px] cursor-pointer focus:outline-none ${badgeStyle}"
+              >
+                <option value="Em Orçamento" ${o.status === "Em Orçamento" ? "selected" : ""}>Em Orçamento</option>
+                <option value="Fabricação" ${o.status === "Fabricação" ? "selected" : ""}>Fabricação</option>
+                <option value="Entregue" ${o.status === "Entregue" ? "selected" : ""}>Entregue</option>
+                <option value="Faturado" ${o.status === "Faturado" ? "selected" : ""}>Faturado</option>
+              </select>
+            </td>
+            <td class="px-4 py-3 text-right">${formatBRL(o.valorUnit)}</td>
+            <td class="px-4 py-3 text-right font-semibold ${isEntregue ? "text-green-700" : "text-slate-400"}" title="${isEntregue ? "Somado no valor total" : "Não somado até estar Entregue"}">
+              ${formatBRL(total)}
+            </td>
+            <td class="px-4 py-3">${o.envio || "—"}</td>
+            <td class="px-4 py-3">${o.resp}</td>
+            <td class="px-4 py-3 text-[11px] text-slate-600">${o.obs || "—"}</td>
+            <td class="px-4 py-3 text-center whitespace-nowrap">
+              <button onclick="editOrder(${o._idx})" title="Editar pedido" class="text-blue-600 hover:text-blue-800 px-1 cursor-pointer">✏️</button>
+              <button onclick="deleteOrder(${o._idx})" title="Remover pedido" class="text-slate-400 hover:text-red-600 px-1 cursor-pointer">🗑️</button>
+            </td>
+          </tr>
+        `;
+          })
+          .join("");
+
+        const entregues = orders.filter((o) => o.status === "Entregue");
+        const totalValEntregue = entregues.reduce(
+          (acc, o) => acc + o.qtd * o.valorUnit,
+          0,
+        );
+
+        const countOrc = orders.filter(
+          (o) => o.status === "Em Orçamento",
+        ).length;
+        const countFab = orders.filter((o) => o.status === "Fabricação").length;
+        const countEnt = entregues.length;
+        const countFat = orders.filter((o) => o.status === "Faturado").length;
+
+        document.getElementById("kpiTotalPedidos").textContent = orders.length;
+        document.getElementById("kpiResumoStatus").textContent =
+          `${countOrc} em orçamento · ${countFab} fabricação`;
+        document.getElementById("kpiValorTotal").textContent =
+          totalValEntregue.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        document.getElementById("kpiQtdEntregues").textContent =
+          `${countEnt} pedido(s) entregue(s)`;
+        document.getElementById("kpiFaturados").textContent =
+          `${countFat} Faturados`;
+        document.getElementById("kpiAguardando").textContent =
+          `${countOrc + countFab} em andamento`;
+
+        const areas = [...new Set(orders.map((o) => o.area).filter(Boolean))];
+        document.getElementById("kpiAreas").textContent =
+          `${areas.length} Áreas`;
+        document.getElementById("kpiAreasSub").textContent =
+          areas.join(", ") || "Nenhuma";
+
+        document.getElementById("countAll").textContent = orders.length;
+        document.getElementById("countOrc").textContent = countOrc;
+        document.getElementById("countFab").textContent = countFab;
+        document.getElementById("countEnt").textContent = countEnt;
+        document.getElementById("countFat").textContent = countFat;
+        document.getElementById("tableFooterInfo").textContent =
+          `Mostrando ${filtered.length} de ${orders.length} pedidos`;
+
+        renderSecondaryPages();
+      }
+
+      function openModal() {
+        document.getElementById("editIndex").value = "-1";
+        document.getElementById("modalTitle").textContent = "Novo Pedido";
+        document.getElementById("orderForm").reset();
+        document.getElementById("fData").value = new Date().toLocaleDateString(
+          "pt-BR",
+        );
+        const m = document.getElementById("orderModal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      }
+
+      function editOrder(index) {
+        const o = orders[index];
+        document.getElementById("editIndex").value = String(index);
+        document.getElementById("modalTitle").textContent =
+          `Editar Pedido #${o.pedido}`;
+        document.getElementById("fPedido").value = o.pedido;
+        document.getElementById("fContrato").value =
+          o.contrato === "—" ? "" : o.contrato;
+        document.getElementById("fData").value = o.data === "—" ? "" : o.data;
+        document.getElementById("fArea").value = o.area;
+        document.getElementById("fResp").value = o.resp;
+        document.getElementById("fProduto").value = o.produto;
+        document.getElementById("fQtd").value = o.qtd;
+        document.getElementById("fValor").value = o.valorUnit;
+        document.getElementById("fEnvio").value =
+          o.envio === "—" ? "" : o.envio;
+        document.getElementById("fStatus").value = o.status;
+        document.getElementById("fObs").value = o.obs || "";
+
+        const m = document.getElementById("orderModal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      }
+
+      function closeModal() {
+        const m = document.getElementById("orderModal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      }
+
+      function deleteOrder(index) {
+        orders.splice(index, 1);
+        saveOrders();
+        render();
+      }
+
+      function resetData() {
+        if (confirm("Deseja restaurar os pedidos de exemplo originais?")) {
+          orders = structuredClone(defaultOrders);
+          saveOrders();
+          render();
+        }
+      }
+
+      function exportCSV() {
+        const headers = [
+          "Pedido",
+          "Contrato",
+          "Data",
+          "Area",
+          "Produto",
+          "Qtd",
+          "Status",
+          "ValorUnit",
+          "ValorTotal",
+          "Envio",
+          "Responsavel",
+          "Obs",
+        ];
+        const rows = orders.map((o) =>
+          [
+            o.pedido,
+            o.contrato,
+            o.data,
+            o.area,
+            o.produto,
+            o.qtd,
+            o.status,
+            o.valorUnit.toFixed(2),
+            (o.qtd * o.valorUnit).toFixed(2),
+            o.envio,
+            o.resp,
+            o.obs,
+          ].join(";"),
+        );
+        const csv = [headers.join(";"), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pedidos_fabricapro.csv";
+        a.click();
+      }
+
+      document.getElementById("orderForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const idx = Number(document.getElementById("editIndex").value);
+        const record = {
+          pedido: document.getElementById("fPedido").value.trim(),
+          contrato: document.getElementById("fContrato").value.trim() || "—",
+          data:
+            document.getElementById("fData").value.trim() ||
+            new Date().toLocaleDateString("pt-BR"),
+          area: document.getElementById("fArea").value.trim().toUpperCase(),
+          produto: document
+            .getElementById("fProduto")
+            .value.trim()
+            .toUpperCase(),
+          qtd: Number(document.getElementById("fQtd").value),
+          status: document.getElementById("fStatus").value,
+          valorUnit: Number(document.getElementById("fValor").value),
+          envio: document.getElementById("fEnvio").value.trim() || "—",
+          resp: document.getElementById("fResp").value.trim(),
+          obs: document.getElementById("fObs").value.trim().toUpperCase(),
+        };
+
+        if (idx >= 0) {
+          orders[idx] = record;
+        } else {
+          orders.unshift(record);
+        }
+
+        saveOrders();
+        closeModal();
+        render();
+      });
+
+      document
+        .getElementById("settingsForm")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          settings = {
+            brand:
+              document.getElementById("cfgBrand").value.trim() || "FábricaPro",
+            user: document.getElementById("cfgUser").value.trim() || "Lucas V.",
+            role:
+              document.getElementById("cfgRole").value.trim() ||
+              "Administrador",
+          };
+          saveSettings();
+          applySettingsUI();
+          const msg = document.getElementById("cfgSavedMsg");
+          msg.classList.remove("hidden");
+          setTimeout(() => msg.classList.add("hidden"), 2000);
+        });
+
+      document.querySelectorAll(".nav-link").forEach((btn) => {
+        btn.addEventListener("click", () => switchPage(btn.dataset.page));
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            b.classList.remove("border-brand-primary", "text-brand-primary");
+            b.classList.add("border-transparent", "text-slate-500");
+          });
+          btn.classList.add("border-brand-primary", "text-brand-primary");
+          btn.classList.remove("border-transparent", "text-slate-500");
+          render();
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", render);
+      document.getElementById("filterArea").addEventListener("change", render);
+      document.getElementById("filterResp").addEventListener("change", render);
+
+      applySettingsUI();
+      render();
+    </script>
+  </body>
+</html>
